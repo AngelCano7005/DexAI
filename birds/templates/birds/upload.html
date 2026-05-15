@@ -1,0 +1,45 @@
+{% extends 'birds/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>📸 Sube una fotografía</h2>
+    <p style="margin: 1rem 0; color: #666;">
+        Nuestro modelo de IA analizará la imagen y te dirá qué especie de ave es, 
+        con un porcentaje de confianza.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            {{ form.image.label_tag }}
+            {{ form.image }}
+        </div>
+        <button type="submit" class="btn">🔍 Identificar Ave</button>
+    </form>
+</div>
+
+{% if predictions %}
+<div class="card">
+    <h3>📋 Identificaciones recientes</h3>
+    <div class="prediction-grid">
+        {% for pred in predictions %}
+        <div class="prediction-card">
+            <img src="{{ pred.image.url }}" alt="{{ pred.predicted_species }}">
+            <div class="prediction-info">
+                <h4>{{ pred.predicted_species }}</h4>
+                <p style="font-size: 0.9rem; color: #666;">
+                    {{ pred.confidence|floatformat:1 }}% confianza
+                </p>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ pred.confidence }}%"></div>
+                </div>
+                <p style="font-size: 0.8rem; color: #999; margin-top: 0.5rem;">
+                    {{ pred.created_at|timesince }} atrás
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

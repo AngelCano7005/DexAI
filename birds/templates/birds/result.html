@@ -1,0 +1,62 @@
+{% extends 'birds/base.html' %}
+
+{% block title %}Resultado - {{ prediction.predicted_species }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🎯 Resultado del Análisis</h2>
+
+    <div style="text-align: center; margin: 2rem 0;">
+        <img src="{{ prediction.image.url }}" 
+             alt="Ave identificada" 
+             style="max-width: 100%; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+    </div>
+
+    <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 15px; margin: 1rem 0;">
+        <h3 style="color: var(--primary); font-size: 1.5rem;">
+            {{ prediction.predicted_species }}
+        </h3>
+        <p style="font-size: 1.2rem; margin-top: 0.5rem;">
+            Confianza: <strong>{{ prediction.confidence|floatformat:2 }}%</strong>
+        </p>
+        <div class="confidence-bar" style="height: 12px; margin-top: 1rem;">
+            <div class="confidence-fill" style="width: {{ prediction.confidence }}%"></div>
+        </div>
+    </div>
+
+    <h3 style="margin-top: 2rem;">🏆 Top 5 Posibilidades</h3>
+    <ul class="top-5-list">
+        {% for item in top_5 %}
+        <li>
+            <span>{{ item.species }}</span>
+            <span style="color: var(--primary); font-weight: 600;">
+                {{ item.confidence_pct }}
+            </span>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #eee;">
+        <h4>¿La identificación es incorrecta?</h4>
+        <p style="color: #666; margin: 0.5rem 0;">
+            Tu feedback nos ayuda a mejorar el modelo.
+        </p>
+        <form method="post" action="{% url 'feedback' prediction.pk %}" style="display: flex; gap: 1rem; margin-top: 1rem;">
+            {% csrf_token %}
+            <input type="text" 
+                   name="correct_species" 
+                   placeholder="Escribe el nombre correcto del ave" 
+                   class="form-control"
+                   style="flex: 1;"
+                   required>
+            <button type="submit" class="btn" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                Enviar corrección
+            </button>
+        </form>
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'home' %}" class="btn">← Nueva identificación</a>
+    </div>
+</div>
+{% endblock %}
